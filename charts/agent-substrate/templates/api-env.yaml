@@ -13,7 +13,7 @@ metadata:
 data:
   ATE_API_SNAPSHOT_LOCATION: {{ $snapshotLocation | quote }}
   ATE_API_SNAPSHOT_TRANSFER_SERVICE_ACCOUNT: {{ .Values.objectStore.transferServiceAccount | quote }}
-  ATE_API_ACTOR_JWT_ISSUER: {{ .Values.api.actorJWTIssuer | quote }}
+  ATE_API_ACTOR_JWT_ISSUER: {{ include "agent-substrate.actorJWTIssuer" . | quote }}
   ATE_API_POSTGRES_READ_WRITE_ROLE: {{ .Values.api.postgres.readWriteRole | quote }}
   ATE_API_POSTGRES_OWNER_ROLE: {{ .Values.api.postgres.ownerRole | quote }}
   {{- if .Values.api.postgres.poolMaxConns }}

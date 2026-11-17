@@ -214,5 +214,6 @@ spec:
       schedulerName: default-scheduler
       securityContext: {}
       serviceAccountName: podcertificate-controller
+      {{- include "agent-substrate.imagePullSecrets" . | nindent 6 }}
       terminationGracePeriodSeconds: 30
 {{- end }}

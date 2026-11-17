@@ -42,10 +42,12 @@ spec:
         app: ate-idp-server
     spec:
       serviceAccountName: ate-idp-server
+      {{- include "agent-substrate.imagePullSecrets" . | nindent 6 }}
       containers:
       - name: ate-idp-server
         image: {{ include "agent-substrate.image" (dict "root" . "name" "ate-idp-server") }}
         args:
+        - --issuer={{ include "agent-substrate.actorJWTIssuer" . }}
         - --actor-id-jwt-pool=/run/actor-id-jwt-pool/pool.json
         - --server-cred-bundle=/run/servicedns.podcert.ate.dev/credential-bundle.pem
         ports:

@@ -6,7 +6,7 @@ images:
   tag: v1.0.0
   pullPolicy: IfNotPresent
   # pullSecrets:
-  #   - name: acr-pull
+  #   - acr-pull
 
 atenet:
   dataplane: agentgateway

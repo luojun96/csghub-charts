@@ -16,7 +16,8 @@ images:
   repo: opencsg-registry.cn-beijing.cr.aliyuncs.com/opencsghq/agent-substrate/substrate
   tag: v1.0.0
   pullPolicy: IfNotPresent
-  ## Optional pull secret names in the release namespace.
+  ## Pull secret names in the release namespace, applied to every chart pod.
+  ## A {name: ...} entry is accepted too.
   pullSecrets: []
   ## Per-component overrides: { ateapi: { tag: "…" }, … }
   overrides: {}
@@ -196,7 +197,12 @@ workerPools:
 ## API server env (non-secret). Snapshot location and transfer SA are required for installs.
 api:
   logLevel: info
+  ## Actor JWT issuer. Empty → https://idp.<namespace>.svc, written to
+  ## ATE_API_ACTOR_JWT_ISSUER and ate-idp-server --issuer.
   actorJWTIssuer: ""
+  ## ate-api-server --authz-bootstrap-owners (comma-separated). Empty →
+  ## system:serviceaccount:<namespace>:ate-client, the shared client principal.
+  authzBootstrapOwners: ""
   postgres:
     readWriteRole: substrate_readwrite
     ownerRole: substrate_owner

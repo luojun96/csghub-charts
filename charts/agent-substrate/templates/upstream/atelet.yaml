@@ -144,6 +144,7 @@ spec:
         prometheus.io/port: "9090"
     spec:
       serviceAccountName: atelet
+      {{- include "agent-substrate.imagePullSecrets" . | nindent 6 }}
       priorityClassName: system-cluster-critical
       # Budget for the full shutdown sequence: --drain-delay (0 for atelet) +
       # --drain-timeout (5m). Sized long because Checkpoint/Restore stream

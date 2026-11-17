@@ -101,6 +101,7 @@ spec:
         app: ate-controller
     spec:
       serviceAccountName: ate-controller
+      {{- include "agent-substrate.imagePullSecrets" . | nindent 6 }}
       containers:
       - name: ate-controller
         image: {{ include "agent-substrate.image" (dict "root" . "name" "atecontroller") }}

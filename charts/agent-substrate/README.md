@@ -103,6 +103,9 @@ For an external database set `postgres.bundled: false` and
 | --- | --- |
 | `namespace.create` | Chart-managed Namespaces (release + `podcertificate-controller-system`); default **false** — use bootstrap / `--create-namespace` |
 | `images.repo` / `images.tag` | Substrate image prefix and tag |
+| `images.pullSecrets` | Pull secret names applied to every chart pod |
+| `api.actorJWTIssuer` | Actor JWT issuer; empty → `https://idp.<namespace>.svc` (API env and idp `--issuer`) |
+| `api.authzBootstrapOwners` | `ate-api-server --authz-bootstrap-owners`; empty → `system:serviceaccount:<namespace>:ate-client` |
 | `objectStore.*` | S3/GCS for `objectstore-plugin` + `snapshotLocation` (CSGHub `OBJECT_STORE_*` Secret keys) |
 | `agentgateway.requestParking.*` | Capacity park window (default `5s` / `1024` / `100ms` / `1.1`) |
 | `agentgateway.requestTimeout` | Until response headers; size ≥ wakeupProbe + park budget (default `180s`) |

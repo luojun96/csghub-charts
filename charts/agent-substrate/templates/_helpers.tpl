@@ -58,6 +58,48 @@ Usage: {{ include "agent-substrate.image" (dict "root" . "name" "ateapi") }}
 {{- end -}}
 {{- end }}
 
+{{/*
+imagePullSecrets for every pod that pulls a chart image.
+images.pullSecrets is a list of Secret names, or of {name: ...} objects.
+*/}}
+{{- define "agent-substrate.imagePullSecrets" -}}
+{{- $secrets := .Values.images.pullSecrets -}}
+{{- if $secrets }}
+imagePullSecrets:
+{{- range $secrets }}
+{{- if kindIs "string" . }}
+- name: {{ . | quote }}
+{{- else }}
+- name: {{ .name | quote }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- end }}
+
+{{/*
+Actor JWT issuer shared by ate-api-server and ate-idp-server.
+Empty api.actorJWTIssuer selects the in-cluster idp Service, matching ate-setup.
+*/}}
+{{- define "agent-substrate.actorJWTIssuer" -}}
+{{- if .Values.api.actorJWTIssuer -}}
+{{ .Values.api.actorJWTIssuer }}
+{{- else -}}
+{{ printf "https://idp.%s.svc" .Release.Namespace }}
+{{- end -}}
+{{- end }}
+
+{{/*
+ate-api-server --authz-bootstrap-owners. Empty selects the shared client
+ServiceAccount principal, matching ate-setup's default.
+*/}}
+{{- define "agent-substrate.authzBootstrapOwners" -}}
+{{- if .Values.api.authzBootstrapOwners -}}
+{{ .Values.api.authzBootstrapOwners }}
+{{- else -}}
+{{ printf "system:serviceaccount:%s:ate-client" .Release.Namespace }}
+{{- end -}}
+{{- end }}
+
 {{- define "agent-substrate.postgresImage" -}}
 {{- $img := .Values.postgres.image -}}
 {{- if $img.digest -}}

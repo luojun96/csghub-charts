@@ -21,6 +21,20 @@ images:
   ## Per-component overrides: { ateapi: { tag: "…" }, … }
   overrides: {}
 
+## gVisor runtime assets for the default gvisor SandboxConfig. atelet fetches
+## <assetBaseURL>/releases/release/<tag>/<arch>/gvisor.tar.zstd only through
+## the object-store plugin, with the plugin's objectStore credentials and
+## endpoint; https:// URLs are not supported. The plugin serves only its own
+## backend's scheme (s3:// for backend s3, gs:// for gcs). Only a gs:// asset
+## falls back to an anonymous GCS download, which the upstream gs://gvisor
+## bucket needs and which times out from mainland China.
+## For backend s3 (MinIO / OSS), copy the tarballs to the same paths in a bucket
+## the objectStore credentials can read, outside snapshotLocation, and set e.g.
+##   assetBaseURL: s3://<bucket>/gvisor
+## Checksums stay pinned. Empty keeps the upstream gs://gvisor.
+gvisor:
+  assetBaseURL: ""
+
 ## agentgateway dataplane image (router + egress). Mirrored to OpenCSG ACR
 ## (upstream: cr.agentgateway.dev/agentgateway:v1.7.0).
 agentgateway:
@@ -45,6 +59,12 @@ agentgateway:
   ## streamed response body (agentgateway.dev resiliency/timeouts). Size as:
   ##   >= actorDefaults.wakeupProbe.timeoutSeconds + requestParking.budget
   requestTimeout: 180s
+  ## policies.http.requestTimeout on the egress gateway's upstream backends
+  ## (HTTPS-intercepted and cleartext HTTP egress from actors, e.g. LLM calls to
+  ## the AI Gateway). Bounds each upstream request including its response, so
+  ## size it for the longest LLM request. TLS passthrough is not affected.
+  ## Empty leaves the agentgateway default.
+  egressRequestTimeout: 3600s
 
 atenet:
   ## agentgateway | envoy (envoy manifests not vendored in this chart yet)
@@ -136,6 +156,17 @@ identity:
 ## k8s.io egress credential provider
 credentialProvider:
   enabled: true
+
+## Egress gateway (atenet-egress).
+egress:
+  ## Extra credential providers the egress gateway asks for the secrets named
+  ## by ate-secret://<uriAuthority>/... URIs in actor egress policies. The
+  ## k8s.io provider is added automatically when credentialProvider.enabled.
+  ## Example (CSGHub user service CredentialProvider gRPC):
+  ##   - uriAuthority: csghub
+  ##     target:
+  ##       host: csghub-user.csghub.svc:8099
+  credentialProviders: []
 
 ## WorkerPools created by this chart (Kubernetes CRDs).
 workerPools:

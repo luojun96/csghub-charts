@@ -106,6 +106,7 @@ For an external database set `postgres.bundled: false` and
 | `objectStore.*` | S3/GCS for `objectstore-plugin` + `snapshotLocation` (CSGHub `OBJECT_STORE_*` Secret keys) |
 | `agentgateway.requestParking.*` | Capacity park window (default `5s` / `1024` / `100ms` / `1.1`) |
 | `agentgateway.requestTimeout` | Until response headers; size ≥ wakeupProbe + park budget (default `180s`) |
+| `agentgateway.egressRequestTimeout` | Per upstream request from actors through the egress gateway (HTTPS-intercepted and HTTP), incl. LLM calls (default `3600s`; empty = agentgateway default) |
 | `actorDefaults.wakeupProbe.timeoutSeconds` | Suggested ActorTemplate probe timeout (default `120`) |
 | `actorDefaults.egress.allowAll` | Ships allow-all egress policy YAML in ConfigMap (default `true`) |
 | `postgres.bundled` | Bundled Postgres StatefulSet (default `true`); auto DSNs + role setup |
@@ -113,6 +114,9 @@ For an external database set `postgres.bundled: false` and
 | `workerPools[]` | `WorkerPool` CRs (name, replicas, labels, resources) |
 | `workerPools[].hpa` | Optional HPA on the pool (`enabled: false` by default) |
 | `atenet.dataplane` | `agentgateway` (default) |
+| `gvisor.assetBaseURL` | Base URL for the gVisor release tarballs (`<base>/releases/release/<tag>/<arch>/gvisor.tar.zstd`), read through the object-store plugin. For `backend: s3`, mirror them to `s3://<bucket>/gvisor` (no `https://`). Default empty = `gs://gvisor` |
+| `credentialProvider.enabled` | Deploys the `k8s.io` credential provider and registers it with the egress gateway (default `true`) |
+| `egress.credentialProviders[]` | Extra egress credential providers (`uriAuthority`, `target`), e.g. `csghub` → `csghub-user.csghub.svc:8099` |
 
 See chart `values.yaml` and `examples/values.yaml`.
 

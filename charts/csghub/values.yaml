@@ -641,6 +641,13 @@ accounting: {}
 
 ## User service configuration
 user: {}
+  ## gRPC CredentialProvider for the Agent Substrate egress gateway (EE/SaaS).
+  ## Set a port to serve it (container + Service port "grpc") and register
+  ## <release>-user.<namespace>.svc:<port> as the agent-substrate chart's
+  ## egress.credentialProviders "csghub" entry. Plaintext without auth: keep it
+  ## cluster-internal. Unset or 0 disables it.
+  # grpc:
+  #   port: 8099
 
 ## Data viewer configuration
 dataviewer: {}
